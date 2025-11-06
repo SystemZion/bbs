@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class 2 Forum · 共享资料</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="nav">
+  <div class="nav-left">
+    <div class="logo-dot"></div>
+    <div class="nav-title">共享资料</div>
+  </div>
+  <div class="row">
+    <a class="btn secondary" href="forum.html">论坛</a>
+    <a class="btn secondary" href="settings.html">设置</a>
+    <button class="btn secondary" onclick="C2.logout()">退出</button>
+  </div>
+</div>
+<div class="page">
+  <div class="card card-soft">
+    <h2>上传资料</h2>
+    <div class="row">
+      <input id="sf" type="file" class="input">
+      <button class="btn" id="sup">上传</button>
+    </div>
+    <div id="sPrev" class="preview" style="display:none;margin-top:8px;"></div>
+    <div class="small">文件以 Base64 存入 KV，适合小型资料；大文件建议用网盘。</div>
+  </div>
+  <div class="card card-soft">
+    <h2>资料列表</h2>
+    <div id="sList" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+  const me=C2.me();if(!me)return location.href='index.html';
+  const f=document.getElementById('sf'),prev=document.getElementById('sPrev'),list=document.getElementById('sList');let cur=null;
+  f.onchange=()=>{
+    const file=f.files[0];if(!file){cur=null;prev.style.display='none';return;}
+    const r=new FileReader();r.onload=()=>{
+      const img=(file.type||'').startsWith('image/');
+      prev.innerHTML=img?`<img class="thumb" src="${r.result}"><div>${file.name}</div>`:`📄 ${file.name}`;
+      prev.style.display='flex';
+      cur={name:file.name,type:file.type||'application/octet-stream',dataURL:r.result,uploader:me.username};
+    };r.readAsDataURL(file);
+  };
+  document.getElementById('sup').onclick=async()=>{
+    if(!cur)return alert('请选择文件');
+    await C2.uploadShared(cur);f.value='';prev.style.display='none';cur=null;load();
+  };
+  async function load(){
+    const d=await C2.listShared();list.innerHTML='';
+    (d.files||[]).forEach(it=>{
+      const img=(it.type||'').startsWith('image/');
+      const card=document.createElement('div');card.className='post-card';
+      card.innerHTML=`<div class="row" style="justify-content:space-between;">
+          <span class="badge">📂 ${it.uploader||'匿名'}</span>
+          <div class="small">${new Date(it.ts).toLocaleString()}</div>
+        </div>
+        ${img?`<div class="preview"><img class="thumb" src="${it.dataURL}"><div>${it.name}</div></div>`:`<div class="preview">📄 ${it.name}</div>`}`;
+      list.appendChild(card);
+    });
+  }
+  load();
+});
+</script>
+</body>
+</html>

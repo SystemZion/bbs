@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class 2 Forum · 管理后台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="nav">
+  <div class="nav-left">
+    <div class="logo-dot"></div>
+    <div class="nav-title">管理后台</div>
+  </div>
+  <div class="row">
+    <a class="btn secondary" href="forum.html">论坛</a>
+    <a class="btn secondary" href="shared.html">共享资料</a>
+    <a class="btn secondary" href="settings.html">设置</a>
+    <button class="btn secondary" onclick="C2.logout()">退出</button>
+  </div>
+</div>
+<div class="page">
+  <div class="card card-soft">
+    <h2>用户管理</h2>
+    <div id="userList" class="grid"></div>
+    <div class="row">
+      <input id="newUser" class="input" placeholder="新用户名">
+      <input id="newPass" class="input" type="password" placeholder="密码">
+      <button class="btn ok" id="addUserBtn">添加用户</button>
+    </div>
+  </div>
+  <div class="card card-soft">
+    <h2>栏目管理</h2>
+    <div id="catList" class="tabbar"></div>
+    <div class="row">
+      <input id="newCat" class="input" placeholder="新栏目名称">
+      <button class="btn ok" id="addCatBtn">添加栏目</button>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+  const me=C2.me();if(!me)return location.href='index.html';
+  if(me.role!=='管理员')return location.href='forum.html';
+  const $=id=>document.getElementById(id);
+  async function loadUsers(){
+    const d=await C2.listUsers();const box=$('userList');box.innerHTML='';
+    (d.users||[]).forEach(u=>{
+      const row=document.createElement('div');row.className='row';
+      row.innerHTML=`<span class="badge">${u.role}</span><b>${u.username}</b>`+
+        (u.username==='Administrator'?'<span class="small">（系统管理员）</span>':'<button class="btn danger del">删除</button>');
+      const del=row.querySelector('.del');
+      if(del){del.onclick=async()=>{if(confirm('确认删除该用户？')){await C2.removeUser(u.username);loadUsers();}};}
+      box.appendChild(row);
+    });
+  }
+  async function loadCats(){
+    const d=await C2.listCategories();const cats=d.categories||[];const box=$('catList');box.innerHTML='';
+    cats.forEach(c=>{
+      const el=document.createElement('div');el.className='tab';el.textContent=c;el.title='点击删除';
+      el.onclick=async()=>{if(confirm('删除栏目 '+c+' ?')){await C2.delCategory(c);loadCats();}};
+      box.appendChild(el);
+    });
+  }
+  $('addUserBtn').onclick=async()=>{
+    const u=$('newUser').value.trim(),p=$('newPass').value;if(!u||!p)return;
+    await C2.createUser({username:u,password:p});$('newUser').value='';$('newPass').value='';loadUsers();
+  };
+  $('addCatBtn').onclick=async()=>{
+    const n=$('newCat').value.trim();if(!n)return;await C2.addCategory(n);$('newCat').value='';loadCats();
+  };
+  loadUsers();loadCats();
+});
+</script>
+</body>
+</html>

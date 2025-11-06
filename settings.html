@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class 2 Forum · 账户设置</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="nav">
+  <div class="nav-left">
+    <div class="logo-dot"></div>
+    <div class="nav-title">账户设置</div>
+  </div>
+  <div class="row">
+    <a class="btn secondary" href="forum.html">论坛</a>
+    <a class="btn secondary" href="shared.html">共享资料</a>
+    <button class="btn secondary" onclick="C2.logout()">退出</button>
+  </div>
+</div>
+<div class="page">
+  <div class="card card-soft">
+    <h2>基本信息</h2>
+    <div class="grid">
+      <div class="row">
+        <input id="nick" class="input" placeholder="昵称 / 用户名">
+        <button class="btn ok" id="saveName">保存昵称</button>
+      </div>
+      <div class="row">
+        <input id="pwd" class="input" type="password" placeholder="新密码">
+        <button class="btn" id="savePwd">修改密码</button>
+      </div>
+    </div>
+    <div class="small">昵称修改会同步登录名，请提前通知同学。</div>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+  const me=C2.me();if(!me)return location.href='index.html';
+  const nick=document.getElementById('nick');nick.value=me.username||'';
+  document.getElementById('saveName').onclick=async()=>{
+    const nv=nick.value.trim();if(!nv)return;
+    const r=await C2.setName(me.username,nv);C2.setMe(r.user);alert('昵称已更新');};
+  document.getElementById('savePwd').onclick=async()=>{
+    const pw=document.getElementById('pwd').value;if(!pw)return;
+    await C2.setPassword(C2.me().username,pw);alert('密码已修改');document.getElementById('pwd').value='';};
+});
+</script>
+</body>
+</html>
